@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Merry Christmas, Pauline Jewel</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #260b1c 0%, #11040c 65%, #060104 100%);
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Georgia', serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    #bgMusic {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .music-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 20;
+      background: rgba(38, 11, 28, 0.75);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 143, 163, 0.45);
+      color: #ffb3c6;
+      padding: 8px 16px;
+      border-radius: 25px;
+      font-family: 'Georgia', serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .music-btn:hover {
+      background: rgba(255, 117, 143, 0.25);
+      border-color: #ff8fa3;
+      color: #fff0f3;
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 36px;
+      padding: 0 20px;
+      text-align: center;
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      color: #ffb3c6;
+      text-shadow: 0 0 10px rgba(255, 117, 143, 0.55);
+      text-transform: uppercase;
+      pointer-events: none;
+      animation: pulse 2.2s infinite ease-in-out;
+      transition: opacity 0.6s ease;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-3px); }
+    }
+
+    .letter-card {
+      position: relative;
+      z-index: 10;
+      width: 92%;
+      max-width: 400px;
+      padding: 32px 26px;
+      background: rgba(30, 10, 23, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 143, 163, 0.5);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 35px rgba(255, 77, 109, 0.28);
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.88) translateY(25px);
+      pointer-events: none;
+      transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-card.visible {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+
+    .letter-card h2 {
+      color: #ffb3c6;
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+      text-shadow: 0 0 12px rgba(255, 143, 163, 0.4);
+    }
+
+    .letter-card .subtitle {
+      font-size: 0.82rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffd166;
+      margin-bottom: 18px;
+    }
+
+    .acrostic-poem {
+      text-align: left;
+      display: inline-block;
+      font-size: 0.96rem;
+      line-height: 1.85;
+      color: #fff0f3;
+      font-style: italic;
+    }
+
+    .acrostic-poem .initial {
+      color: #ffd166;
+      font-weight: bold;
+      font-style: normal;
+      font-size: 1.1rem;
+      text-shadow: 0 0 8px rgba(255, 209, 102, 0.5);
+      margin-right: 1px;
+    }
+
+    .letter-card .signature {
+      margin-top: 18px;
+      font-size: 0.92rem;
+      font-weight: bold;
+      color: #ffb3c6;
+      font-style: normal;
+      letter-spacing: 0.5px;
+    }
+
+    .close-btn {
+      margin-top: 20px;
+      background: rgba(255, 143, 163, 0.12);
+      border: 1px solid #ff8fa3;
+      color: #ffb3c6;
+      padding: 8px 22px;
+      border-radius: 25px;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .close-btn:hover {
+      background: #ff8fa3;
+      color: #1f0d1b;
+      box-shadow: 0 0 15px rgba(255, 143, 163, 0.6);
+    }
+  </style>
+</head>
+<body>
+
+  <video id="bgMusic" src="last-night-on-earth.mp4" loop preload="auto" playsinline></video>
+
+  <button class="music-btn" id="musicBtn" onclick="toggleMusic()">♪ Play Music</button>
+
+  <canvas id="canvas"></canvas>
+  <div class="hint" id="hint">Tap the pink chrysanthemum to open your letter</div>
+
+  <div class="letter-card" id="letterCard">
+    <h2>Merry Christmas, My Love</h2>
+    <div class="subtitle">Pauline Jewel Concepcion</div>
+    <div class="acrostic-poem">
+      <div><span class="initial">P</span>recious gift beneath the winter glow,</div>
+      <div><span class="initial">A</span>ll my love is yours through frost and snow.</div>
+      <div><span class="initial">U</span>nder twinkling lights, my heart is true,</div>
+      <div><span class="initial">L</span>ife feels brighter every day with you.</div>
+      <div><span class="initial">I</span>n every season, near or far apart,</div>
+      <div><span class="initial">N</span>o wish could top the joy you bring my heart—</div>
+      <div><span class="initial">E</span>very Christmas starts and ends with you.</div>
+    </div>
+    <div class="signature">I Love You Very Much ❤️</div>
+    <button class="close-btn" onclick="toggleBloom(false)">Close Letter</button>
+  </div>
+
+  <script>
+    const bgMusic = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    let hasStartedMusic = false;
+
+    bgMusic.volume = 0.85;
+
+    bgMusic.addEventListener('play', () => {
+      musicBtn.textContent = '❚❚ Last Night On Earth';
+    });
+
+    bgMusic.addEventListener('pause', () => {
+      musicBtn.textContent = '♪ Play Music';
+    });
+
+    bgMusic.addEventListener('error', () => {
+      musicBtn.textContent = '⚠ File Not Found';
+    });
+
+    function playMusic() {
+      bgMusic.play().then(() => {
+        hasStartedMusic = true;
+      }).catch(err => {
+        console.warn("Audio playback waiting for user interaction:", err);
+      });
+    }
+
+    function toggleMusic() {
+      if (bgMusic.paused) {
+        playMusic();
+      } else {
+        bgMusic.pause();
+      }
+    }
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const letterCard = document.getElementById('letterCard');
+    const hint = document.getElementById('hint');
+
+    let width, height, centerX, centerY, scaleFactor;
+    let particles = [];
+    let snowParticles = [];
+    let isBloomed = false;
+    let time = 0;
+
+    const sourceText = "PAULINEJEWELCONCEPCIONILOVEYOUVERYMUCH";
+
+    const outerColors = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ffb3c6', '#f72585', '#ffccd5'];
+    const innerColors = ['#ff8fa3', '#ffb3c6', '#ffccd5', '#fff0f3', '#ff758f'];
+    const coreColors = ['#ffd166', '#fcbf49', '#ffccd5', '#ff4d6d'];
+    const stemColors = ['#2d6a4f', '#40916c', '#52b788', '#74c69d'];
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      width = window.innerWidth;
+      height = window.innerHeight;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      scaleFactor = Math.min(width, height) < 600 ? 0.78 : 1.05;
+      centerX = width / 2;
+      centerY = height / 2 - (55 * scaleFactor);
+
+      createChrysanthemumParticles();
+      createSnowParticles();
+    }
+
+    class SnowParticle {
+      constructor() {
+        this.reset(true);
+      }
+
+      reset(initial = false) {
+        this.x = Math.random() * width;
+        this.y = initial ? Math.random() * height : -10;
+        this.radius = 0.8 + Math.random() * 2;
+        this.speedY = 0.3 + Math.random() * 0.7;
+        this.speedX = (Math.random() - 0.5) * 0.4;
+        this.alpha = 0.15 + Math.random() * 0.45;
+        this.isPink = Math.random() > 0.6;
+      }
+
+      update() {
+        this.y += this.speedY;
+        this.x += this.speedX + Math.sin(time + this.y * 0.01) * 0.2;
+        if (this.y > height + 10) this.reset();
+      }
+
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.isPink
+          ? `rgba(255, 179, 198, ${this.alpha})`
+          : `rgba(255, 255, 255, ${this.alpha})`;
+        ctx.fill();
+      }
+    }
+
+    class LetterParticle {
+      constructor(targetX, targetY, char, color, size, layer, angle) {
+        this.x = centerX + (Math.random() - 0.5) * width;
+        this.y = centerY + (Math.random() - 0.5) * height;
+        this.targetX = targetX;
+        this.targetY = targetY;
+        this.char = char;
+        this.color = color;
+        this.size = size * scaleFactor;
+        this.layer = layer;
+        this.angle = angle;
+        this.speed = 0.03 + Math.random() * 0.025;
+        this.phase = Math.random() * Math.PI * 2;
+      }
+
+      update() {
+        let destX = this.targetX;
+        let destY = this.targetY;
+
+        const swayX = Math.sin(time * 1.6 + this.phase) * (2.2 * scaleFactor);
+        const swayY = Math.cos(time * 1.3 + this.phase) * (1.8 * scaleFactor);
+
+        if (isBloomed && (this.layer === 'outer' || this.layer === 'inner')) {
+          const dx = this.targetX - centerX;
+          const dy = this.targetY - centerY;
+          const expansion = this.layer === 'outer' ? 2.1 : 1.85;
+          destX = centerX + dx * expansion;
+          destY = centerY + dy * expansion;
+        }
+
+        destX += swayX;
+        destY += swayY;
+
+        this.x += (destX - this.x) * this.speed;
+        this.y += (destY - this.y) * this.speed;
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        if (this.layer === 'outer' || this.layer === 'inner') {
+          ctx.rotate(this.angle + Math.PI / 2);
+        }
+        ctx.font = `bold ${this.size}px Georgia`;
+        ctx.fillStyle = this.color;
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 6;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.char, 0, 0);
+        ctx.restore();
+      }
+    }
+
+    function createSnowParticles() {
+      snowParticles = [];
+      const count = Math.floor((width * height) / 14000);
+      for (let i = 0; i < count; i++) {
+        snowParticles.push(new SnowParticle());
+      }
+    }
+
+    function createChrysanthemumParticles() {
+      particles = [];
+      let charIndex = 0;
+      const getChar = () => sourceText[charIndex++ % sourceText.length];
+
+      const tiers = [
+        { petals: 28, innerR: 45, outerR: 160, pointsPerPetal: 12, size: 12.5, offset: 0,    palette: outerColors, layer: 'outer' },
+        { petals: 24, innerR: 35, outerR: 132, pointsPerPetal: 10, size: 11.5, offset: 0.13, palette: outerColors, layer: 'outer' },
+        { petals: 20, innerR: 24, outerR: 102, pointsPerPetal: 9,  size: 10.5, offset: 0.26, palette: innerColors, layer: 'inner' },
+        { petals: 16, innerR: 14, outerR: 72,  pointsPerPetal: 7,  size: 9.5,  offset: 0.39, palette: innerColors, layer: 'inner' }
+      ];
+
+      tiers.forEach(tier => {
+        for (let p = 0; p < tier.petals; p++) {
+          const baseAngle = (p / tier.petals) * Math.PI * 2 + tier.offset;
+          const petalColor = tier.palette[p % tier.palette.length];
+
+          for (let s = 0; s < tier.pointsPerPetal; s++) {
+            const t = s / (tier.pointsPerPetal - 1);
+            const r = (tier.innerR + t * (tier.outerR - tier.innerR)) * scaleFactor;
+
+            const petalWidth = Math.sin(t * Math.PI) * 0.048;
+            const side = (s % 2 === 0 ? 1 : -1) * 0.65;
+            const curve = Math.sin(t * 2) * 0.035;
+            const finalAngle = baseAngle + side * petalWidth + curve;
+
+            const x = centerX + r * Math.cos(finalAngle);
+            const y = centerY + r * Math.sin(finalAngle);
+
+            particles.push(new LetterParticle(x, y, getChar(), petalColor, tier.size, tier.layer, finalAngle));
+          }
+        }
+      });
+
+      for (let i = 0; i < 70; i++) {
+        const angle = i * 2.39996;
+        const r = Math.sqrt(i) * 3.1 * scaleFactor;
+        const x = centerX + r * Math.cos(angle);
+        const y = centerY + r * Math.sin(angle);
+        const color = coreColors[i % coreColors.length];
+
+        particles.push(new LetterParticle(x, y, getChar(), color, 9.5, 'core', angle));
+      }
+
+      for (let i = 0; i < 76; i++) {
+        const progress = i / 76;
+        const x = centerX + Math.sin(progress * 2.2) * (12 * scaleFactor);
+        const y = centerY + (45 + progress * 205) * scaleFactor;
+        const color = stemColors[i % stemColors.length];
+
+        particles.push(new LetterParticle(x, y, getChar(), color, 11.5, 'stem', 0));
+      }
+
+      [-1, 1].forEach(dir => {
+        for (let i = 0; i < 56; i++) {
+          const t = (i / 56) * Math.PI;
+          const lobe = Math.sin(t * 5) * 8;
+          const lx = centerX + dir * (Math.sin(t) * 65 + 10) * scaleFactor;
+          const ly = centerY + (135 + (dir === 1 ? 20 : -15) - Math.sin(t * 2) * 18 + lobe) * scaleFactor;
+          const color = stemColors[i % stemColors.length];
+
+          particles.push(new LetterParticle(lx, ly, getChar(), color, 10.5, 'stem', 0));
+        }
+      });
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      time += 0.015;
+
+      snowParticles.forEach(s => {
+        s.update();
+        s.draw();
+      });
+
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    function toggleBloom(forceState) {
+      isBloomed = typeof forceState === 'boolean' ? forceState : !isBloomed;
+
+      if (isBloomed && !hasStartedMusic && bgMusic.paused) {
+        playMusic();
+      }
+
+      if (isBloomed) {
+        letterCard.classList.add('visible');
+        hint.style.opacity = '0';
+      } else {
+        letterCard.classList.remove('visible');
+        hint.style.opacity = '1';
+      }
+    }
+
+    canvas.addEventListener('click', () => toggleBloom());
+    window.addEventListener('resize', resize);
+
+    resize();
+    animate();
+  </script>
+</body>
+</html>
